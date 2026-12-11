@@ -1,12 +1,6 @@
-/// Jezar's Freeverb: the channels of a signal summed and scaled by 0.015, sent through eight damped comb filters
-/// in parallel and then four all-pass filters in series, once for the left and once for the right, the right's
-/// delays `spread` ticks longer. Delays are Freeverb's own at 44.1 kHz, scaled to the signal's rate.
 public struct Freeverb: Sendable, Hashable {
-    /// How long the room rings, 0 to 1: each comb feeds back 0.7 + 0.28 × room.
     public var room: Double
-    /// How much the high frequencies die away, 0 to 1: each comb's feedback is low-passed by 0.4 × damping.
     public var damping: Double
-    /// How many ticks at 44.1 kHz the right side's delays are longer than the left's.
     public var spread: Cardinal
 
     public init(room: Double = 0.5, damping: Double = 0.5, spread: Cardinal = 23) {
@@ -22,8 +16,6 @@ extension Freeverb {
     public static let gain = 0.015
     public static let reflection = 0.5
 
-    /// The reverberation of `signal` alone, without the signal itself: two channels, left and right, as long as
-    /// the signal.
     public func reverberation<Sample: BinaryFloatingPoint>(of signal: Signal<Sample>) throws(Signal<Sample>.Error) -> Signal<Sample> {
         let wide = Int(bitPattern: signal.channels)
         let samples = signal.samples
