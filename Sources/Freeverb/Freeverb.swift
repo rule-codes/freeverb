@@ -34,8 +34,11 @@ extension Freeverb {
         let reflection = Sample(Self.reflection)
         func length(_ ticks: Int) -> Int { Swift.max(1, Int(Double(ticks + offset) * rate / 44_100)) }
         var output = [Sample](repeating: 0, count: input.count)
+        var line: [Sample] = []
+        line.reserveCapacity(Swift.max(Self.combs.reduce(1) { Swift.max($0, length($1)) }, Self.passes.reduce(1) { Swift.max($0, length($1)) }))
         for comb in Self.combs {
-            var line = [Sample](repeating: 0, count: length(comb))
+            line.removeAll(keepingCapacity: true)
+            line.append(contentsOf: repeatElement(0, count: length(comb)))
             var place = 0
             var store: Sample = 0
             for index in input.indices {
@@ -47,7 +50,8 @@ extension Freeverb {
             }
         }
         for pass in Self.passes {
-            var line = [Sample](repeating: 0, count: length(pass))
+            line.removeAll(keepingCapacity: true)
+            line.append(contentsOf: repeatElement(0, count: length(pass)))
             var place = 0
             for index in output.indices {
                 let buffered = line[place]
