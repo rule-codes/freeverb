@@ -16,6 +16,7 @@ extension Freeverb {
     public static let gain = 0.015
     public static let reflection = 0.5
 
+    @inlinable
     public func reverberation<Sample: BinaryFloatingPoint>(of signal: Signal<Sample>) throws(Signal<Sample>.Error) -> Signal<Sample> {
         let wide = Int(bitPattern: signal.channels)
         let samples = signal.samples
@@ -27,6 +28,7 @@ extension Freeverb {
         return try Signal(rate: signal.rate, channels: [left, right])
     }
 
+    @inlinable
     func wet<Sample: BinaryFloatingPoint>(_ input: [Sample], offset: Int, rate: Double) -> [Sample] {
         let feedback = Sample(0.7 + 0.28 * room)
         let damp = Sample(0.4 * damping)
@@ -66,6 +68,7 @@ extension Freeverb {
 }
 
 extension Freeverb {
+    @inlinable
     public func roomed<Sample: BinaryFloatingPoint>(
         _ signal: Signal<Sample>,
         share: Signal<Sample>.Gain
