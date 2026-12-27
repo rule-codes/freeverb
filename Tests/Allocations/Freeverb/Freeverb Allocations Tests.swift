@@ -20,11 +20,9 @@
             }
         }
 
-        // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let mono: Signal<Double> = Self.impulse(channels: 1)
+        static let mono: Signal<Double> = Self.impulse(channels: 1)
 
-        // SAFETY: made once and never mutated; the suite runs serialized.
-        nonisolated(unsafe) static let stereo: Signal<Double> = Self.impulse(channels: 2)
+        static let stereo: Signal<Double> = Self.impulse(channels: 2)
 
         @Test
         func `Freeverb.reverberation(of:) makes at most six allocations`() {

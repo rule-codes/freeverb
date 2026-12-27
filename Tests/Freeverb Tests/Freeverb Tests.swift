@@ -35,6 +35,34 @@ struct `Freeverb Tests` {
     }
 
     @Test
+    func `The first echoes come at the delays of the combs, and the last pass answers the first of them`() throws {
+        let rate = try Rate(Integer(44_100))
+        let impulse = try Signal<Double>(rate: rate, channels: 1, count: 1_356) { tick, _ in tick == 0 ? 1 : 0 }
+        let left = try Freeverb().reverberation(of: impulse).channel(0)
+        let echoes = left.enumerated().filter { $0.element != 0 }
+        #expect(echoes.map(\.offset) == [1_116, 1_188, 1_277, 1_341])
+        #expect(echoes.map(\.element) == [0.015, 0.015, 0.015, -0.015])
+    }
+
+    @Test(arguments: [Cardinal(UInt(Int.max)), .max])
+    func `A spread longer than the sound leaves the right side silent`(spread: Cardinal) throws {
+        let impulse = try Self.impulse(seconds: 0.1)
+        let wet = try Freeverb(spread: spread).reverberation(of: impulse)
+        #expect(wet.channel(1).count == 4_800)
+        #expect(wet.channel(1).allSatisfy { $0 == 0 })
+        #expect(try wet.channel(0) == Freeverb().reverberation(of: impulse).channel(0))
+    }
+
+    @Test
+    func `A sound shorter than every delay has no echo, at any rate`() throws {
+        let rate = try Rate(Integer(Int.max) * Integer(Int.max))
+        let impulse = try Signal<Double>(rate: rate, channels: 1, count: 4_800) { tick, _ in tick == 0 ? 1 : 0 }
+        let wet = try Freeverb().reverberation(of: impulse)
+        #expect(wet.count == 4_800)
+        #expect(wet.samples.allSatisfy { $0 == 0 })
+    }
+
+    @Test
     func `A larger room rings longer`() throws {
         func tail(_ room: Double) throws -> Double {
             let left = try Freeverb(room: room).reverberation(of: try Self.impulse()).channel(0)
