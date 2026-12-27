@@ -15,7 +15,7 @@ struct `Freeverb Tests` {
         let wet = try Freeverb().reverberation(of: try Self.impulse())
         #expect(wet.channels == 2)
         #expect(wet.count == 96_000)
-        let left = wet.channel(0)
+        let left = try wet.channel(0)
         let first = Freeverb.combs.min()! * 48_000 / 44_100 - Freeverb.passes.reduce(0, +)
         #expect(left.prefix(Swift.max(first, 0)).allSatisfy { $0 == 0 })
         let early = left[4_800..<14_400].map { $0 * $0 }.reduce(0, +)
@@ -27,9 +27,9 @@ struct `Freeverb Tests` {
     @Test
     func `The right side differs from the left by its spread, and silence stays silent`() throws {
         let wet = try Freeverb().reverberation(of: try Self.impulse(seconds: 0.5))
-        #expect(wet.channel(0) != wet.channel(1))
+        #expect(try wet.channel(0) != wet.channel(1))
         let same = try Freeverb(spread: 0).reverberation(of: try Self.impulse(seconds: 0.5))
-        #expect(same.channel(0) == same.channel(1))
+        #expect(try same.channel(0) == same.channel(1))
         let silence = try Signal<Double>.silence(rate: try Rate(Integer(48_000)), channels: 2, count: 4_800)
         #expect(try Freeverb().reverberation(of: silence).samples.allSatisfy { $0 == 0 })
     }
@@ -48,8 +48,8 @@ struct `Freeverb Tests` {
     func `A spread longer than the sound leaves the right side silent`(spread: Cardinal) throws {
         let impulse = try Self.impulse(seconds: 0.1)
         let wet = try Freeverb(spread: spread).reverberation(of: impulse)
-        #expect(wet.channel(1).count == 4_800)
-        #expect(wet.channel(1).allSatisfy { $0 == 0 })
+        #expect(try wet.channel(1).count == 4_800)
+        #expect(try wet.channel(1).allSatisfy { $0 == 0 })
         #expect(try wet.channel(0) == Freeverb().reverberation(of: impulse).channel(0))
     }
 
