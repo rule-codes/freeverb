@@ -1,19 +1,5 @@
 [
   {
-    "place": "Sources/Freeverb/Freeverb.swift silence unseen",
-    "digest": "8ebb75c7106c2f36-86dde1681f312ae1",
-    "claim": "safe",
-    "reason": "repeatElement stops only for a negative count. silence(_:for:) is internal and only wet(_:offset:rate:) calls it, with what length(_:) gives: delay(_:offset:rate:within:), whose last line is Swift.max(1, …), so the count is 1 or more.",
-    "writer": 9851
-  },
-  {
-    "place": "Sources/Freeverb/Freeverb.swift wet arithmetic",
-    "digest": "07b76697c608fe99-a1057f7cccc4475d",
-    "claim": "safe",
-    "reason": "The literal of this line is 1, which init(integerLiteral:) of a BinaryFloatingPoint sample makes without overflow, and floating-point differences do not trap.",
-    "writer": 9851
-  },
-  {
     "place": "Sources/Freeverb/Freeverb.swift wet index",
     "digest": "fd8b30012e067f53-a1057f7cccc4475d",
     "claim": "safe",
